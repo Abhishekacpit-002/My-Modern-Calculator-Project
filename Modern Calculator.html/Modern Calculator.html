@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 28px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.6);
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(250, 112, 154, 0.4);
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(250, 112, 154, 0.6);
+        }
+
+        .result {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .result.success {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #2d3748;
+        }
+
+        .result.error {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: #e53e3e;
+        }
+
+        .history {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .history h3 {
+            color: white;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .history-item {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 14px;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .operator-display {
+            display: inline-block;
+            padding: 2px 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            margin: 0 5px;
+        }
+
+        @media (max-width: 480px) {
+            .calculator {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .button-container {
+                flex-direction: column;
+            }
+            
+            .result {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <h1>✨ Modern Calculator</h1>
+        
+        <div class="input-group">
+            <input type="number" id="num1" placeholder="पहला नंबर डालें" step="any">
+        </div>
+        
+        <div class="input-group">
+            <select id="operator">
+                <option value="">ऑपरेटर चुनें</option>
+                <option value="+">➕ जोड़ना (Addition)</option>
+                <option value="-">➖ घटाना (Subtraction)</option>
+                <option value="*">✖️ गुणा (Multiplication)</option>
+                <option value="/">➗ भाग (Division)</option>
+                <option value="%">📊 प्रतिशत (Percentage)</option>
+                <option value="^">⚡ घात (Power)</option>
+            </select>
+        </div>
+        
+        <div class="input-group">
+            <input type="number" id="num2" placeholder="दूसरा नंबर डालें" step="any">
+        </div>
+        
+        <div class="button-container">
+            <button class="calculate-btn" onclick="calculate()">गणना करें</button>
+            <button class="clear-btn" onclick="clearAll()">साफ़ करें</button>
+        </div>
+        
+        <div id="result" class="result">परिणाम यहाँ दिखेगा</div>
+        
+        <div class="history">
+            <h3>📋 हाल की गणनाएं</h3>
+            <div id="history-list"></div>
+        </div>
+    </div>
+
+    <script>
+        let history = [];
+
+        function calculate() {
+            const num1Input = document.getElementById('num1');
+            const num2Input = document.getElementById('num2');
+            const operatorSelect = document.getElementById('operator');
+            const resultDiv = document.getElementById('result');
+            
+            const num1 = parseFloat(num1Input.value);
+            const num2 = parseFloat(num2Input.value);
+            const operator = operatorSelect.value;
+            
+            // Input validation
+            if (isNaN(num1) || num1Input.value === '') {
+                showResult('कृपया पहला नंबर डालें!', 'error');
+                return;
+            }
+            
+            if (isNaN(num2) || num2Input.value === '') {
+                showResult('कृपया दूसरा नंबर डालें!', 'error');
+                return;
+            }
+            
+            if (operator === '') {
+                showResult('कृपया ऑपरेटर चुनें!', 'error');
+                return;
+            }
+            
+            let result;
+            let operationText = '';
+            
+            switch (operator) {
+                case '+':
+                    result = num1 + num2;
+                    operationText = `${num1} + ${num2} = ${result}`;
+                    break;
+                case '-':
+                    result = num1 - num2;
+                    operationText = `${num1} - ${num2} = ${result}`;
+                    break;
+                case '*':
+                    result = num1 * num2;
+                    operationText = `${num1} × ${num2} = ${result}`;
+                    break;
+                case '/':
+                    if (num2 === 0) {
+                        showResult('गलती: शून्य से भाग नहीं हो सकता!', 'error');
+                        return;
+                    }
+                    result = num1 / num2;
+                    operationText = `${num1} ÷ ${num2} = ${result}`;
+                    break;
+                case '%':
+                    result = (num1 * num2) / 100;
+                    operationText = `${num1} का ${num2}% = ${result}`;
+                    break;
+                case '^':
+                    result = Math.pow(num1, num2);
+                    operationText = `${num1}^${num2} = ${result}`;
+                    break;
+                default:
+                    showResult('अमान्य ऑपरेटर!', 'error');
+                    return;
+            }
+            
+            // Format result for display
+            const formattedResult = typeof result === 'number' ? 
+                (result % 1 === 0 ? result.toString() : result.toFixed(6).replace(/\.?0+$/, '')) : 
+                result;
+            
+            showResult(`परिणाम: ${formattedResult}`, 'success');
+            addToHistory(operationText);
+        }
+        
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = message;
+            resultDiv.className = `result ${type}`;
+            
+            // Add animation
+            resultDiv.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                resultDiv.style.transform = 'scale(1)';
+            }, 150);
+        }
+        
+        function clearAll() {
+            document.getElementById('num1').value = '';
+            document.getElementById('num2').value = '';
+            document.getElementById('operator').value = '';
+            document.getElementById('result').textContent = 'परिणाम यहाँ दिखेगा';
+            document.getElementById('result').className = 'result';
+        }
+        
+        function addToHistory(operation) {
+            history.unshift(operation);
+            if (history.length > 5) {
+                history.pop();
+            }
+            updateHistoryDisplay();
+        }
+        
+        function updateHistoryDisplay() {
+            const historyList = document.getElementById('history-list');
+            if (history.length === 0) {
+                historyList.innerHTML = '<div class="history-item">अभी तक कोई गणना नहीं</div>';
+                return;
+            }
+            
+            historyList.innerHTML = history.map(item => 
+                `<div class="history-item">${item}</div>`
+            ).join('');
+        }
+        
+        // Initialize history display
+        updateHistoryDisplay();
+        
+        // Add Enter key support
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                calculate();
+            }
+        });
+        
+        // Add Escape key support for clear
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                clearAll();
+            }
+        });
+    </script>
+</body>
+</html>
